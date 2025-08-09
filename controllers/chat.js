@@ -307,6 +307,9 @@ const sendAttachment = TryCatch(async (req, res, next) => {
     const { chatId } = req.body;
     const chatIdNum = Number(chatId);
     if (!chatIdNum) return next(new ErrorHandler("Invalid chatId", 400));
+    const files = req.files || [];
+    if (files.length < 1) return next(new ErrorHandler("please provide attachments", 404));
+    if(files.length>5) return next(new ErrorHandler("files can't be more than 5"))
 
     const [chats, me] = await Promise.all([
         prisma.chat.findUnique({
@@ -322,8 +325,7 @@ const sendAttachment = TryCatch(async (req, res, next) => {
         prisma.user.findUnique({ where: { id: Number(req.user.id) }, select: { id: true, name: true } })
     ]);
 
-    const files = req.files || [];
-    if (files.length < 1) return next(new ErrorHandler("please provide attachments", 404));
+
 
     // Build attachments data for nested create
     const attachmentsData = files
